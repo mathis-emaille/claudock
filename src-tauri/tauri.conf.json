@@ -1,0 +1,68 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Claudock",
+  "version": "0.1.0",
+  "identifier": "com.mathis-emaille.claudock",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Claudock",
+        "width": 420,
+        "height": 640,
+        "minWidth": 340,
+        "minHeight": 300,
+        "decorations": false,
+        "transparent": false,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "publisher": "Mathis Emaille",
+    "copyright": "Copyright (c) Mathis Emaille",
+    "category": "DeveloperTool",
+    "shortDescription": "Claude Code sessions at a glance",
+    "longDescription": "See every Claude Code session running on your machine and get notified when one finishes or needs you.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "languages": [
+          "English",
+          "French"
+        ],
+        "displayLanguageSelector": false
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIxMDgwODY0QTJFM0JCMzYKUldRMnUrT2laQWdJSVExL01wdU1BSlZqaHpacWhrRE1nK21OcngwL0kzb2c2STRqSHEzejAySWYK",
+      "endpoints": [
+        "https://github.com/mathis-emaille/claudock/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}
