@@ -1,0 +1,74 @@
+# Builds, signs and publishes a release when a vX.Y.Z tag is pushed (npm run release -- x.y.z).
+# Never triggered by a pull request: code from a fork never reaches the signing key.
+# The key lives in the "release" environment, which waits for a manual approval.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    environment: release
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Checking out a tag does not fetch the annotated tag object, which carries the release notes.
+      - name: Fetch tag annotation
+        shell: bash
+        run: git fetch --force --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
+
+      - name: Check tag matches version
+        shell: bash
+        run: |
+          v=$(node -p "require('./package.json').version")
+          [ "v$v" = "$TAG" ] || { echo "Tag $TAG != package.json $v"; exit 1; }
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Cache cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~\.cargo\registry
+            ~\.cargo\git
+            src-tauri\target
+          key: cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: cargo-
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # Git's coreutils link.exe comes before MSVC's in the runner PATH: rustc would call it.
+      - name: Hide Git link.exe
+        shell: pwsh
+        run: Remove-Item -Force -ErrorAction SilentlyContinue "C:\Program Files\Git\usr\bin\link.exe"
+
+      - name: Build, sign and publish
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-release.mjs
+
+      - name: Trim build cache
+        if: always()
+        shell: pwsh
+        run: Remove-Item -Recurse -Force -ErrorAction SilentlyContinue src-tauri\target\release\bundle, src-tauri\target\release-out
