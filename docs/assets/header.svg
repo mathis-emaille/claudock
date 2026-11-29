@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-label="Claudock: Claude Code sessions at a glance">
+<style>
+  text { font-family: "Segoe UI", system-ui, -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif; }
+  .h1 { font-size: 54px; font-weight: 700; fill: #f4f4f6; letter-spacing: -1px; }
+  .tag { font-size: 22px; fill: #e8e8f0; font-weight: 600; }
+  .sub { font-size: 16px; fill: #8b8b9e; }
+  .t { font-size: 14px; fill: #ececef; font-weight: 600; }
+  .m { font-size: 12px; fill: #6b6b78; font-family: Consolas, ui-monospace, monospace; }
+  .inst { font-size: 11px; fill: #a1a1aa; font-weight: 600; }
+  .q { font-size: 12.5px; fill: #a78bfa; }
+  .c { font-size: 13px; font-weight: 700; }
+  .bt { font-size: 13px; fill: #ececef; font-weight: 600; }
+  .pulse { animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: .45; } 100% { opacity: 1; } }
+  .breathe { animation: breathe 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes breathe { 50% { transform: scale(1.35); } }
+  .detail { animation: reveal 9s cubic-bezier(.22,1,.36,1) infinite; transform-box: fill-box; transform-origin: bottom; }
+  @keyframes reveal { 0%, 6% { opacity: 0; transform: translateY(14px) scaleY(.6); } 14%, 70% { opacity: 1; transform: none; } 78%, 100% { opacity: 0; transform: translateY(14px) scaleY(.6); } }
+  .row { opacity: 0; animation: row 9s ease-out infinite; }
+  @keyframes row { 0%, 10% { opacity: 0; } 18%, 70% { opacity: 1; } 76%, 100% { opacity: 0; } }
+  .toast { animation: toast 9s cubic-bezier(.22,1,.36,1) infinite; }
+  @keyframes toast { 0%, 34% { opacity: 0; transform: translateX(40px); } 40%, 62% { opacity: 1; transform: none; } 68%, 100% { opacity: 0; transform: translateX(40px); } }
+  .cursor { animation: cursor 9s ease-in-out infinite; }
+  @keyframes cursor { 0% { transform: translate(80px, 60px); opacity: 0; } 4% { opacity: 1; } 8%, 70% { transform: translate(0, 0); opacity: 1; } 80%, 100% { transform: translate(80px, 60px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse, .breathe, .cursor { animation: none; }
+    .detail, .row, .toast { animation: none; opacity: 1; transform: none; }
+  }
+</style>
+<defs>
+  <radialGradient id="glow" cx=".2" cy="0" r=".9"><stop offset="0" stop-color="#d97757" stop-opacity=".22"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/></radialGradient>
+  <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset=".55" stop-color="#4a3346"/><stop offset="1" stop-color="#7a4636"/></linearGradient>
+</defs>
+<rect width="1200" height="440" rx="24" fill="#0b0b10"/>
+<rect width="1200" height="440" rx="24" fill="url(#glow)"/>
+
+<g transform="translate(64 150)">
+  <svg x="0" y="-46" width="48" height="48" viewBox="0 0 24 24"><g stroke="#d97757" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M5.6 18.4l3.5-3.5M14.9 9.1l3.5-3.5"/></g></svg>
+  <text x="62" y="-8" class="h1">Claudock</text>
+  <text x="0" y="44" class="tag">Every Claude Code session, at a glance</text>
+  <text x="0" y="74" class="sub">Notified when one finishes or needs you</text>
+  <g transform="translate(0 112)">
+    <rect width="132" height="34" rx="9" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".08"/>
+    <text x="16" y="22" class="sub" style="font-size:13px">Windows · WSL</text>
+    <rect x="142" width="150" height="34" rx="9" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".08"/>
+    <text x="158" y="22" class="sub" style="font-size:13px">open source · Tauri</text>
+  </g>
+</g>
+
+<g transform="translate(600 28)">
+  <rect width="560" height="384" rx="16" fill="url(#wall)"/>
+  <rect y="340" width="560" height="44" fill="#000" fill-opacity=".45"/>
+  <rect x="452" y="352" width="20" height="20" rx="5" fill="#ffffff" fill-opacity=".25"/>
+  <rect x="480" y="352" width="20" height="20" rx="5" fill="#ffffff" fill-opacity=".25"/>
+  <rect x="508" y="352" width="20" height="20" rx="5" fill="#ffffff" fill-opacity=".25"/>
+
+  <g transform="translate(24 140)"><g class="detail">
+    <rect width="400" height="190" rx="12" fill="#121215" fill-opacity=".94" stroke="#ffffff" stroke-opacity=".09"/>
+    <g transform="translate(8 6)">
+    <g transform="translate(0 0)"><g class="row" style="animation-delay:0.00s">
+      <circle cx="18" cy="20" r="5" fill="#a78bfa" class="breathe"/>
+      <text x="34" y="25" class="t">Add OAuth login</text>
+      <rect x="296" y="10" width="38" height="18" rx="5" fill="#ffffff" fill-opacity=".08"/>
+      <text x="315" y="23" class="inst" text-anchor="middle">pro</text>
+      <text x="380" y="25" class="m" text-anchor="end">12s</text>
+      <text x="34" y="46" class="q">→ Keep the old API or migrate to v2?</text>
+    </g></g>
+    <g transform="translate(0 58)"><g class="row" style="animation-delay:0.15s">
+      <circle cx="18" cy="20" r="5" fill="#e8915f" class="pulse"/>
+      <text x="34" y="25" class="t">Refactor the parser</text>
+      <rect x="296" y="10" width="38" height="18" rx="5" fill="#ffffff" fill-opacity=".08"/>
+      <text x="315" y="23" class="inst" text-anchor="middle">wsl</text>
+      <text x="380" y="25" class="m" text-anchor="end">4m12</text>
+      
+    </g></g>
+    <g transform="translate(0 98)"><g class="row" style="animation-delay:0.30s">
+      <circle cx="18" cy="20" r="5" fill="#e8915f" class="pulse"/>
+      <text x="34" y="25" class="t">Write release notes</text>
+      <rect x="296" y="10" width="38" height="18" rx="5" fill="#ffffff" fill-opacity=".08"/>
+      <text x="315" y="23" class="inst" text-anchor="middle">pro</text>
+      <text x="380" y="25" class="m" text-anchor="end">1m03</text>
+      
+    </g></g>
+    <g transform="translate(0 138)"><g class="row" style="animation-delay:0.45s">
+      <circle cx="18" cy="20" r="5" fill="#4ade80" class=""/>
+      <text x="34" y="25" class="t">Fix flaky tests</text>
+      <rect x="296" y="10" width="38" height="18" rx="5" fill="#ffffff" fill-opacity=".08"/>
+      <text x="315" y="23" class="inst" text-anchor="middle">wsl</text>
+      <text x="380" y="25" class="m" text-anchor="end">8s</text>
+      
+    </g></g>
+    </g>
+  </g></g>
+
+  <g transform="translate(24 346)">
+    <rect width="400" height="32" rx="9" fill="#121215" fill-opacity=".94" stroke="#ffffff" stroke-opacity=".09"/>
+    <svg x="10" y="8" width="16" height="16" viewBox="0 0 24 24"><g stroke="#d97757" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M5.6 18.4l3.5-3.5M14.9 9.1l3.5-3.5"/></g></svg>
+    <circle cx="42" cy="16" r="4" fill="#a78bfa" class="breathe"/><text x="50" y="21" class="c" fill="#a78bfa">1</text>
+    <circle cx="72" cy="16" r="4" fill="#e8915f" class="pulse"/><text x="80" y="21" class="c" fill="#e8915f">2</text>
+    <circle cx="102" cy="16" r="4" fill="#4ade80"/><text x="110" y="21" class="c" fill="#8b8b94">1</text>
+    <rect x="128" y="9" width="1" height="14" fill="#ffffff" fill-opacity=".15"/>
+    <text x="140" y="21" class="bt">Refactor the parser</text>
+    <text x="388" y="21" class="m" text-anchor="end">4m12</text>
+  </g>
+  <g class="cursor"><path d="M230 330 l0 18 l5 -5 l4 8 l3 -1 l-4 -8 l7 0 z" fill="#fff" stroke="#000" stroke-width="1"/></g>
+
+  <g transform="translate(296 24)"><g class="toast">
+    <rect width="244" height="78" rx="10" fill="#202024" stroke="#ffffff" stroke-opacity=".1"/>
+    <rect x="12" y="14" width="28" height="28" rx="7" fill="#18181b"/>
+    <svg x="16" y="18" width="20" height="20" viewBox="0 0 24 24"><g stroke="#d97757" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M5.6 18.4l3.5-3.5M14.9 9.1l3.5-3.5"/></g></svg>
+    <text x="50" y="30" class="t" style="font-size:13px">Fix flaky tests is done</text>
+    <text x="50" y="50" class="sub" style="font-size:12px">All 214 tests pass.</text>
+    <text x="50" y="66" class="m" style="font-size:11px">wsl · my-app · 3 min 14 s</text>
+  </g></g>
+</g>
+</svg>
