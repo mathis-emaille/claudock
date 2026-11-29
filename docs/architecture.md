@@ -1,0 +1,52 @@
+# Architecture
+
+Claudock is a [Tauri 2](https://tauri.app) app: a Rust backend and a plain HTML, CSS and
+JavaScript interface with no build step.
+
+## Where the data comes from
+
+Claude Code writes, for every running session, a file `sessions/<pid>.json` in its config
+directory (`~/.claude`, or the folder set by `CLAUDE_CONFIG_DIR`):
+
+```json
+{ "pid": 1284, "sessionId": "f0c4…", "cwd": "/home/me/app", "name": "app-d9",
+  "kind": "interactive", "status": "busy", "waitingFor": null,
+  "pidDomain": "linux:…", "procStart": "40173", "statusUpdatedAt": 1795953636408 }
+```
+
+- `status` is `busy` while Claude works, `idle` when it is done, `waiting` or `blocked` when it
+  needs the user (question, permission, plan approval), `shell` while a shell command runs.
+- `waitingFor` describes what Claude waits for: the question text, `approve plan`, or a generic
+  `dialog open` / `input needed`.
+- Files of exited processes are not removed, so liveness is checked separately.
+
+The transcript `projects/<cwd with non-alphanumerics replaced by ->/<sessionId>.jsonl` gives the
+session title (`ai-title` / `custom-title` entries, also used as the terminal tab title) and the
+last assistant message.
+
+## Backend (`src-tauri/src`)
+
+| Module | Role |
+|---|---|
+| `discovery.rs` | Finds instances: every `~/.claude*` with a `sessions/` folder, natively and in each WSL distro. WSL folders are listed by the distro itself (`wsl.exe -d <distro> sh -c …` with `readlink -f`) so symlinks to `/mnt/c/...` resolve, then mapped to Windows paths. |
+| `sessions.rs` | Reads the session files, keeps live ones (Windows pids through `sysinfo`, WSL pids through `\\wsl.localhost\<distro>\proc\<pid>\stat`, whose start time must match `procStart`), reads the transcript tail and builds the resume command. When two instances share a folder (symlink), the instance on the same side as the process wins. |
+| `watcher.rs` | Background loop, once per second: scan, emit `sessions` to both windows, detect transitions (`busy` to done, entering `waiting`/`blocked`, new question) and notify. Rediscovers instances every minute. |
+| `notify.rs` | Windows toasts under the app's own AppUserModelID, registered in `HKCU\Software\Classes\AppUserModelId`, with embedded sounds played through `PlaySoundW`. Other systems use the notification plugin. |
+| `focus.rs` | Brings a session's terminal to the front: UI Automation (PowerShell) finds the Windows Terminal tab whose title matches the session title and selects it, then `SetForegroundWindow`. Falls back to any window whose title matches. |
+| `widget.rs` | Widget window: creation (async, since creating a window from a sync command deadlocks on Windows), atomic move and resize with `SetWindowPos`, and topmost re-assertion above the taskbar. |
+| `updater.rs` | Checks and installs signed updates from GitHub releases. |
+| `telemetry.rs` | Opt-out usage ping (app, random install id, version, language). |
+| `commands.rs`, `tray.rs` | Commands called by the interface, tray icon and menu. |
+
+## Interface (`src`)
+
+| File | Role |
+|---|---|
+| `common.js` | Shared helpers, settings defaults and storage. Both windows share `localStorage` and stay in sync through its `storage` event. |
+| `main.js`, `style.css`, `index.html` | Panel: session list, filters, context menu, update banner. |
+| `settings.js` | Settings sheet built from a schema, with a live widget preview. |
+| `widget.js`, `widget.css`, `widget.html` | Widget. Geometry is computed in physical pixels for the monitor it sits on (scale factor, work area), the window is resized once before the hover animation, which only uses `clip-path`, `transform` and `opacity`. |
+
+User settings live in `localStorage`. The backend receives the subset it acts on through
+`set_settings`. The telemetry flag and install id are stored by the backend in
+`telemetry.json` in the app config folder.
