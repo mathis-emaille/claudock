@@ -257,8 +257,8 @@
     const y = keepScroll ? sb.scrollTop : 0;
     $("tabs").innerHTML = TABS.map((x) => `<button class="tab ${x.id === tab ? "on" : ""}" data-tab="${x.id}" title="${esc(t(x.label))}"><svg viewBox="0 0 24 24">${x.icon}</svg><span>${esc(t(x.label))}</span></button>`).join("");
     sb.innerHTML = body();
-    sb.scrollTop = y;
     paintPreview();
+    sb.scrollTo({ top: y, behavior: "instant" });
   }
 
   // ---------- events ----------
