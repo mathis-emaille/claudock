@@ -25,7 +25,7 @@ function syncBackend() {
   invoke("set_settings", {
     settings: {
       notifications: c.notifications, sound: c.sound, notifyDone: c.notifyDone, notifyQuestion: c.notifyQuestion,
-      stickyQuestions: c.stickyQuestions, skipWhenFocused: c.skipWhenFocused, closeToTray: c.closeToTray,
+      stickyQuestions: c.stickyQuestions, skipWhenFocused: c.skipWhenFocused, minTaskSecs: c.minTask, closeToTray: c.closeToTray,
       instanceNames: c.instanceNames, language: lang(),
     },
   });

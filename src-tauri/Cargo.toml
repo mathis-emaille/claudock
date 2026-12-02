@@ -26,7 +26,7 @@ sysinfo = { version = "0.33", default-features = false, features = ["system"] }
 ureq = { version = "2", features = ["json"] }
 
 [target.'cfg(windows)'.dependencies]
-tauri-winrt-notification = "0.8"
+windows = { version = "0.62", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications"] }
 winreg = "0.55"
 windows-sys = { version = "0.59", features = [
   "Win32_Foundation",

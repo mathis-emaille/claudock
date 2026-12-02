@@ -508,8 +508,8 @@ dependencies = [
  "tauri-plugin-autostart",
  "tauri-plugin-notification",
  "tauri-plugin-updater",
- "tauri-winrt-notification",
  "ureq",
+ "windows 0.62.2",
  "windows-sys 0.59.0",
  "winreg 0.55.0",
 ]

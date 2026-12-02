@@ -2,7 +2,9 @@
 //!
 //! On Windows: native toasts under our own AppUserModelID (so they show the
 //! Claudock name and icon instead of PowerShell's), silent, with an embedded
-//! sound played by the app. Elsewhere: the Tauri notification plugin.
+//! sound played by the app. Each toast is tagged with its session, so a newer
+//! one replaces it and it can be withdrawn once the user has dealt with it.
+//! Elsewhere: the Tauri notification plugin.
 
 use crate::i18n::{tr, tr_name, Key};
 use crate::sessions::Session;
@@ -37,7 +39,7 @@ pub fn finished(app: &AppHandle, s: &Session, busy_secs: Option<u64>, cfg: &Sett
         meta.push_str(&format!("  ·  {}", format_duration(d)));
     }
     play(DONE_SOUND, cfg.sound);
-    send(app, &title, &body, &meta, false, lang);
+    send(app, &s.session_id, &title, &body, &meta, false, lang);
 }
 
 pub fn question(app: &AppHandle, s: &Session, cfg: &Settings) {
@@ -58,6 +60,7 @@ pub fn question(app: &AppHandle, s: &Session, cfg: &Settings) {
     play(QUESTION_SOUND, cfg.sound);
     send(
         app,
+        &s.session_id,
         &title,
         &body,
         &meta_line(s, cfg),
@@ -66,13 +69,26 @@ pub fn question(app: &AppHandle, s: &Session, cfg: &Settings) {
     );
 }
 
-fn send(app: &AppHandle, title: &str, body: &str, meta: &str, sticky: bool, lang: &str) {
+fn send(app: &AppHandle, tag: &str, title: &str, body: &str, meta: &str, sticky: bool, lang: &str) {
     #[cfg(windows)]
-    win::show(app, title, body, meta, sticky, tr(lang, Key::ShowPanel));
+    {
+        let toast = win::Toast {
+            tag,
+            title,
+            body,
+            meta,
+            sticky,
+            button: tr(lang, Key::ShowPanel),
+        };
+        let app = app.clone();
+        if let Err(e) = toast.show(move || crate::show_main(&app)) {
+            eprintln!("notification failed: {e}");
+        }
+    }
     #[cfg(not(windows))]
     {
         use tauri_plugin_notification::NotificationExt;
-        let _ = (sticky, lang);
+        let _ = (tag, sticky, lang);
         let _ = app
             .notification()
             .builder()
@@ -80,6 +96,23 @@ fn send(app: &AppHandle, title: &str, body: &str, meta: &str, sticky: bool, lang
             .body(format!("{body}\n{meta}"))
             .show();
     }
+}
+
+/// Withdraws the notification of a session (the user dealt with it).
+pub fn clear(session_id: &str) {
+    #[cfg(windows)]
+    win::clear(session_id);
+    let _ = session_id;
+}
+
+/// Title of the window in the foreground, if any.
+pub fn foreground_title() -> Option<String> {
+    #[cfg(windows)]
+    {
+        win::foreground_title()
+    }
+    #[cfg(not(windows))]
+    None
 }
 
 fn play(sound: &'static [u8], enabled: bool) {
@@ -143,32 +176,144 @@ mod win {
         };
     }
 
-    pub fn show(app: &AppHandle, title: &str, body: &str, meta: &str, sticky: bool, button: &str) {
-        use tauri_winrt_notification::{IconCrop, Scenario, Toast};
-        let mut toast = Toast::new(APP_ID)
-            .title(title)
-            .text1(body)
-            .text2(meta)
-            .sound(None) // the app plays its own sound
-            .add_button(button, "show");
-        if sticky {
-            toast = toast.scenario(Scenario::Reminder); // stays until dismissed
+    pub struct Toast<'a> {
+        pub tag: &'a str,
+        pub title: &'a str,
+        pub body: &'a str,
+        pub meta: &'a str,
+        pub sticky: bool,
+        pub button: &'a str,
+    }
+
+    /// All our toasts share one group; the tag is the session id.
+    const GROUP: &str = "sessions";
+
+    impl Toast<'_> {
+        /// `on_click` runs when the toast or its button is clicked.
+        pub fn show(&self, on_click: impl Fn() + Send + 'static) -> windows::core::Result<()> {
+            use windows::core::{IInspectable, HSTRING};
+            use windows::Data::Xml::Dom::XmlDocument;
+            use windows::Foundation::TypedEventHandler;
+            use windows::UI::Notifications::{ToastNotification, ToastNotificationManager};
+
+            let doc = XmlDocument::new()?;
+            doc.LoadXml(&HSTRING::from(self.xml()))?;
+            let toast = ToastNotification::CreateToastNotification(&doc)?;
+            toast.SetTag(&HSTRING::from(tag(self.tag)))?;
+            toast.SetGroup(&HSTRING::from(GROUP))?;
+            toast.Activated(&TypedEventHandler::<ToastNotification, IInspectable>::new(
+                move |_, _| {
+                    on_click();
+                    Ok(())
+                },
+            ))?;
+            ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(APP_ID))?
+                .Show(&toast)
         }
-        if let Some(icon) = ICON.get() {
-            toast = toast.icon(icon, IconCrop::Square, "Claudock");
+
+        fn xml(&self) -> String {
+            let icon = ICON
+                .get()
+                .map(|p| {
+                    format!(
+                        r#"<image placement="appLogoOverride" src="file:///{}" alt="Claudock"/>"#,
+                        esc(&p.display().to_string())
+                    )
+                })
+                .unwrap_or_default();
+            // "reminder" keeps the toast on screen until it is dismissed.
+            let scenario = if self.sticky {
+                r#" scenario="reminder""#
+            } else {
+                ""
+            };
+            format!(
+                r#"<toast activationType="foreground" launch="show"{scenario}><visual><binding template="ToastGeneric">{icon}<text>{}</text><text>{}</text><text placement="attribution">{}</text></binding></visual><audio silent="true"/><actions><action content="{}" arguments="show" activationType="foreground"/></actions></toast>"#,
+                esc(self.title),
+                esc(self.body),
+                esc(self.meta),
+                esc(self.button),
+            )
         }
-        let app = app.clone();
-        let _ = toast
-            .on_activated(move |_| {
-                crate::show_main(&app);
-                Ok(())
-            })
-            .show();
+    }
+
+    /// Toast tags are limited to 64 characters; session ids are 36.
+    fn tag(id: &str) -> String {
+        id.chars().take(64).collect()
+    }
+
+    fn esc(s: &str) -> String {
+        s.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+    }
+
+    pub fn clear(session_id: &str) {
+        use windows::core::HSTRING;
+        use windows::UI::Notifications::ToastNotificationManager;
+        if let Ok(history) = ToastNotificationManager::History() {
+            let _ = history.RemoveGroupedTagWithId(
+                &HSTRING::from(tag(session_id)),
+                &HSTRING::from(GROUP),
+                &HSTRING::from(APP_ID),
+            );
+        }
+    }
+
+    pub fn foreground_title() -> Option<String> {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowTextW};
+        let mut buf = [0u16; 512];
+        // SAFETY: GetForegroundWindow has no preconditions; the buffer outlives the call
+        // and its length is passed along.
+        let len = unsafe {
+            let hwnd = GetForegroundWindow();
+            if hwnd.is_null() {
+                return None;
+            }
+            GetWindowTextW(hwnd, buf.as_mut_ptr(), buf.len() as i32)
+        };
+        (len > 0).then(|| String::from_utf16_lossy(&buf[..len as usize]))
     }
 }
 
 #[cfg(test)]
 mod tests {
+    /// Shows a real toast, checks it reached the notification center, then
+    /// withdraws it. Run by hand: `cargo test -- --ignored toast`.
+    #[cfg(windows)]
+    #[test]
+    #[ignore]
+    fn toast_shows_and_clears() {
+        use windows::core::HSTRING;
+        use windows::UI::Notifications::ToastNotificationManager;
+        let id = "00000000-test-toast";
+        let toast = super::win::Toast {
+            tag: id,
+            title: "Claudock <test> & co",
+            body: "Body",
+            meta: "pro  ·  claudock",
+            sticky: false,
+            button: "Show",
+        };
+        toast.show(|| ()).expect("toast shown");
+        let count = || {
+            ToastNotificationManager::History()
+                .and_then(|h| h.GetHistoryWithId(&HSTRING::from(super::APP_ID)))
+                .map(|l| {
+                    l.into_iter()
+                        .filter(|t| t.Tag().map(|x| x == id).unwrap_or(false))
+                        .count()
+                })
+                .unwrap_or(0)
+        };
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        assert_eq!(count(), 1);
+        super::clear(id);
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert_eq!(count(), 0);
+    }
+
     #[test]
     fn durations() {
         assert_eq!(super::format_duration(42), "42 s");

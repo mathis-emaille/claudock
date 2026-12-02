@@ -28,7 +28,10 @@ pub struct Settings {
     pub notify_done: bool,
     pub notify_question: bool,
     pub sticky_questions: bool,
+    /// No notification while the panel or the session's terminal is in front.
     pub skip_when_focused: bool,
+    /// Turns shorter than this (seconds) end without a "finished" notification.
+    pub min_task_secs: u64,
     pub close_to_tray: bool,
     /// Display names chosen by the user for instance labels.
     pub instance_names: HashMap<String, String>,
@@ -43,8 +46,9 @@ impl Default for Settings {
             sound: true,
             notify_done: true,
             notify_question: true,
-            sticky_questions: true,
-            skip_when_focused: false,
+            sticky_questions: false,
+            skip_when_focused: true,
+            min_task_secs: 10,
             close_to_tray: true,
             instance_names: HashMap::new(),
             language: "en".into(),
@@ -109,11 +113,11 @@ pub fn run() {
             updater::install_update,
             widget::toggle_widget,
             widget::widget_bounds,
+            widget::widget_region,
         ])
         .setup(|app| {
             notify::init(app.handle());
             if std::env::args().any(|a| a == "--minimized") {
-            widget::widget_region,
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.hide();
                 }

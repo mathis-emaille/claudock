@@ -76,6 +76,7 @@
       ] },
       { title: t("s.when"), items: [
         { t: "toggle", k: "notifyDone", label: t("s.done"), hint: t("s.doneHint") },
+        { t: "seg", k: "minTask", label: t("s.minTask"), hint: t("s.minTaskHint"), opts: [["0", t("s.always")], ["10", "10 s"], ["30", "30 s"], ["60", "1 min"], ["300", "5 min"]], show: () => cfg.notifyDone },
         { t: "toggle", k: "notifyQuestion", label: t("s.question"), hint: t("s.questionHint") },
         { t: "toggle", k: "stickyQuestions", label: t("s.sticky"), hint: t("s.stickyHint"), show: () => cfg.notifyQuestion },
       ] },
@@ -158,7 +159,7 @@
   };
 
   const RESETTABLE = {
-    notif: ["notifications", "sound", "notifyDone", "notifyQuestion", "stickyQuestions", "skipWhenFocused"],
+    notif: ["notifications", "sound", "notifyDone", "minTask", "notifyQuestion", "stickyQuestions", "skipWhenFocused"],
     look: ["theme", "compact", "showMessage", "showBg", "instanceNames"],
     widget: Object.keys(DEFAULTS).filter((k) => k.startsWith("widget") || k.startsWith("bar")),
     system: ["alwaysOnTop", "closeToTray", "autoUpdate"],

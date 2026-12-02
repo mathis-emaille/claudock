@@ -29,7 +29,7 @@ const DEFAULTS = {
   language: "auto",
   // notifications
   notifications: true, sound: true, notifyDone: true, notifyQuestion: true,
-  stickyQuestions: true, skipWhenFocused: false,
+  stickyQuestions: false, skipWhenFocused: true, minTask: 10,
   // panel
   theme: "system", compact: false, showMessage: true, showBg: true, alwaysOnTop: false,
   instanceNames: {},
@@ -45,6 +45,21 @@ const DEFAULTS = {
 };
 
 const settings = () => ({ ...DEFAULTS, ...store.get("settings", {}) });
+
+/**
+ * Saved settings keep every key, so a default that changes for everyone needs
+ * a migration. Bump SETTINGS_VERSION and add a step below.
+ */
+const SETTINGS_VERSION = 2;
+(function migrateSettings() {
+  const saved = store.get("settings", null);
+  const from = saved ? store.get("settingsVersion", 1) : SETTINGS_VERSION;
+  if (saved && from < 2) {
+    // 0.1.2: quieter notifications.
+    store.set("settings", { ...saved, stickyQuestions: false, skipWhenFocused: true });
+  }
+  if (from !== SETTINGS_VERSION) store.set("settingsVersion", SETTINGS_VERSION);
+})();
 const saveSettings = (s) => store.set("settings", s);
 /** Per-session preferences keyed by session id: { alias, pinned, muted, hidden }. */
 const prefs = () => store.get("prefs", {});
