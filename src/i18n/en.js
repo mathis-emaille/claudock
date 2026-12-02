@@ -107,7 +107,7 @@ I18N.en = {
 
   "s.widgetHint": "Open or close it (the panel hides)",
   "s.toggle": "Toggle",
-  "s.widgetOnStart": "Open when the app starts",
+  "s.widgetOnStart": "Reopen at launch if it was open",
   "s.layout": "Layout",
   "s.style": "Style",
   "s.bar": "Bar",

@@ -36,7 +36,7 @@ const DEFAULTS = {
   // system
   closeToTray: true, autoUpdate: true,
   // widget
-  widgetOnStart: false, widgetMode: "bar", widgetHover: true, widgetDir: "auto",
+  widgetOnStart: true, widgetMode: "bar", widgetHover: true, widgetDir: "auto",
   widgetWidth: 420, widgetCardWidth: 280, widgetHeight: 32, widgetRadius: 9, widgetFont: 12,
   widgetBg: "auto", widgetBorder: true, widgetShadow: true, widgetLogo: true,
   barCounts: true, barDots: true, barFocus: true, barStatus: true,
@@ -55,8 +55,9 @@ const SETTINGS_VERSION = 2;
   const saved = store.get("settings", null);
   const from = saved ? store.get("settingsVersion", 1) : SETTINGS_VERSION;
   if (saved && from < 2) {
-    // 0.1.2: quieter notifications.
-    store.set("settings", { ...saved, stickyQuestions: false, skipWhenFocused: true });
+    // 0.1.2: quieter notifications, and the widget comes back if it was open.
+    store.set("widgetOpen", !!saved.widgetOnStart);
+    store.set("settings", { ...saved, stickyQuestions: false, skipWhenFocused: true, widgetOnStart: true });
   }
   if (from !== SETTINGS_VERSION) store.set("settingsVersion", SETTINGS_VERSION);
 })();

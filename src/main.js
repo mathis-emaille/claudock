@@ -71,7 +71,10 @@ $("bell").oncontextmenu = (e) => {
 };
 $("sound").onclick = () => setSetting("sound", !settings().sound);
 $("widgetBtn").onclick = () => invoke("toggle_widget", {});
-listen("widget", (e) => ($("widgetBtn").className = "ctl " + (e.payload ? "on" : "")));
+listen("widget", (e) => {
+  $("widgetBtn").className = "ctl " + (e.payload ? "on" : "");
+  store.set("widgetOpen", e.payload); // restored at the next launch
+});
 
 let toastTimer;
 function toast(text) {
@@ -321,7 +324,7 @@ tickTimestamps();
   syncMuted();
   sessions = await invoke("get_sessions");
   render();
-  if (settings().widgetOnStart) invoke("toggle_widget", { show: true });
+  if (settings().widgetOnStart && store.get("widgetOpen", false)) invoke("toggle_widget", { show: true });
   if (settings().autoUpdate) {
     setTimeout(checkUpdate, 8000);
     setInterval(() => settings().autoUpdate && checkUpdate(), UPDATE_EVERY);

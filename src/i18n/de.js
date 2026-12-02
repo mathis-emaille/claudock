@@ -106,7 +106,7 @@ I18N.de = {
 
   "s.widgetHint": "Öffnen oder schließen (das Panel wird ausgeblendet)",
   "s.toggle": "Umschalten",
-  "s.widgetOnStart": "Beim App-Start öffnen",
+  "s.widgetOnStart": "Beim Start wieder öffnen, wenn es offen war",
   "s.layout": "Layout",
   "s.style": "Stil",
   "s.bar": "Leiste",

@@ -106,7 +106,7 @@ I18N.fr = {
 
   "s.widgetHint": "Ouvrir ou fermer (le panel se masque)",
   "s.toggle": "Basculer",
-  "s.widgetOnStart": "Ouvrir au lancement de l'app",
+  "s.widgetOnStart": "Le rouvrir au lancement s'il était ouvert",
   "s.layout": "Disposition",
   "s.style": "Style",
   "s.bar": "Barre",

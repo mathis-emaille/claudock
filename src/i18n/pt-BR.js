@@ -106,7 +106,7 @@ I18N["pt-BR"] = {
 
   "s.widgetHint": "Abrir ou fechar (o painel se oculta)",
   "s.toggle": "Alternar",
-  "s.widgetOnStart": "Abrir ao iniciar o app",
+  "s.widgetOnStart": "Reabrir ao iniciar se estava aberto",
   "s.layout": "Layout",
   "s.style": "Estilo",
   "s.bar": "Barra",

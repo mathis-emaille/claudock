@@ -106,7 +106,7 @@ I18N["zh-CN"] = {
 
   "s.widgetHint": "打开或关闭（面板会隐藏）",
   "s.toggle": "切换",
-  "s.widgetOnStart": "启动应用时打开",
+  "s.widgetOnStart": "若退出时已打开，启动时重新打开",
   "s.layout": "布局",
   "s.style": "样式",
   "s.bar": "条形",

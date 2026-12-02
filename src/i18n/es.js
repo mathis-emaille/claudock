@@ -106,7 +106,7 @@ I18N.es = {
 
   "s.widgetHint": "Ábrelo o ciérralo (el panel se oculta)",
   "s.toggle": "Alternar",
-  "s.widgetOnStart": "Abrir al iniciar la app",
+  "s.widgetOnStart": "Reabrir al iniciar si estaba abierto",
   "s.layout": "Disposición",
   "s.style": "Estilo",
   "s.bar": "Barra",
