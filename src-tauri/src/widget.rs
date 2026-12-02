@@ -94,6 +94,30 @@ pub fn widget_bounds(app: AppHandle, x: i32, y: i32, w: i32, h: i32) -> Result<(
     }
 }
 
+/// Sets the visible and clickable part of the widget (physical pixels, relative
+/// to the window). The window keeps the size of the fully open widget, so
+/// opening and closing the detail never resizes it (a resize makes WebView2
+/// show a stale frame, seen as a flicker); outside this region the window is
+/// neither drawn nor hit-tested, so clicks reach what lies below.
+#[tauri::command]
+pub fn widget_region(app: AppHandle, x: i32, y: i32, w: i32, h: i32) -> Result<(), String> {
+    let win = app.get_webview_window(LABEL).ok_or("widget is not open")?;
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Graphics::Gdi::{CreateRectRgn, SetWindowRgn};
+        let hwnd = win.hwnd().map_err(|e| e.to_string())?;
+        // SAFETY: hwnd is a live window handle owned by this process; the system
+        // takes ownership of the region once SetWindowRgn succeeds.
+        unsafe {
+            let rgn = CreateRectRgn(x, y, x + w.max(1), y + h.max(1));
+            SetWindowRgn(hwnd.0 as _, rgn, 1);
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = (win, x, y, w, h);
+    Ok(())
+}
+
 /// The Windows taskbar is topmost too: re-assert our z-order so the widget stays above it.
 pub fn keep_on_top(app: &AppHandle) {
     #[cfg(windows)]

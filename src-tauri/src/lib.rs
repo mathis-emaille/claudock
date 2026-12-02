@@ -113,6 +113,7 @@ pub fn run() {
         .setup(|app| {
             notify::init(app.handle());
             if std::env::args().any(|a| a == "--minimized") {
+            widget::widget_region,
                 if let Some(w) = app.get_webview_window("main") {
                     let _ = w.hide();
                 }

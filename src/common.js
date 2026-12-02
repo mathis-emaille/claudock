@@ -111,10 +111,12 @@ const instanceName = (label, cfg = settings()) => (cfg.instanceNames || {})[labe
 
 const LOGO = '<svg viewBox="0 0 24 24" class="logo" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M5.6 18.4l3.5-3.5M14.9 9.1l3.5-3.5"/></g></svg>';
 
-/** Refreshes every `[data-t]` (and precise `[data-tp]`) timestamp once per second. */
+/** Fills the relative times under `root`: `[data-t]`, and precise `[data-tp]`. */
+function fillTimes(root = document) {
+  root.querySelectorAll("[data-t]").forEach((el) => (el.textContent = ago(+el.dataset.t)));
+  root.querySelectorAll("[data-tp]").forEach((el) => (el.textContent = ago(+el.dataset.tp, true)));
+}
+/** Refreshes every relative time once per second. */
 function tickTimestamps() {
-  setInterval(() => {
-    document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = ago(+el.dataset.t)));
-    document.querySelectorAll("[data-tp]").forEach((el) => (el.textContent = ago(+el.dataset.tp, true)));
-  }, 1000);
+  setInterval(fillTimes, 1000);
 }

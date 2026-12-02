@@ -33,7 +33,7 @@ last assistant message.
 | `watcher.rs` | Background loop, once per second: scan, emit `sessions` to both windows, detect transitions (`busy` to done, entering `waiting`/`blocked`, new question) and notify. Rediscovers instances every minute. |
 | `notify.rs` | Windows toasts under the app's own AppUserModelID, registered in `HKCU\Software\Classes\AppUserModelId`, with embedded sounds played through `PlaySoundW`. Other systems use the notification plugin. |
 | `focus.rs` | Brings a session's terminal to the front: UI Automation (PowerShell) finds the Windows Terminal tab whose title matches the session title and selects it, then `SetForegroundWindow`. Falls back to any window whose title matches. |
-| `widget.rs` | Widget window: creation (async, since creating a window from a sync command deadlocks on Windows), atomic move and resize with `SetWindowPos`, and topmost re-assertion above the taskbar. |
+| `widget.rs` | Widget window: creation (async, since creating a window from a sync command deadlocks on Windows), atomic move and resize with `SetWindowPos`, window region (`SetWindowRgn`) that limits the visible and clickable part, and topmost re-assertion above the taskbar. |
 | `updater.rs` | Checks and installs signed updates from GitHub releases. |
 | `telemetry.rs` | Opt-out usage ping (app, random install id, version, language). |
 | `commands.rs`, `tray.rs` | Commands called by the interface, tray icon and menu. |
@@ -45,7 +45,7 @@ last assistant message.
 | `common.js` | Shared helpers, settings defaults and storage. Both windows share `localStorage` and stay in sync through its `storage` event. |
 | `main.js`, `style.css`, `index.html` | Panel: session list, filters, context menu, update banner. |
 | `settings.js` | Settings sheet built from a schema, with a live widget preview. |
-| `widget.js`, `widget.css`, `widget.html` | Widget. Geometry is computed in physical pixels for the monitor it sits on (scale factor, work area), the window is resized once before the hover animation, which only uses `clip-path`, `transform` and `opacity`. |
+| `widget.js`, `widget.css`, `widget.html` | Widget. Geometry is computed in physical pixels for the monitor it sits on (scale factor, work area), the window keeps the size of the open widget and never resizes on hover (a resize makes WebView2 show a stale frame). A window region shows the bar alone, or the bar and the detail panel while open; the animation itself only uses `clip-path`, `transform` and `opacity`. |
 
 User settings live in `localStorage`. The backend receives the subset it acts on through
 `set_settings`. The telemetry flag and install id are stored by the backend in
