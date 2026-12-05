@@ -8,6 +8,7 @@ mod focus;
 mod i18n;
 mod notify;
 mod sessions;
+mod stats;
 mod telemetry;
 mod tray;
 mod updater;
@@ -93,6 +94,7 @@ pub fn run() {
         ))
         .manage(AppState::default())
         .manage(updater::Pending::default())
+        .manage(stats::StatsState::default())
         .invoke_handler(tauri::generate_handler![
             commands::get_sessions,
             commands::get_instances,
@@ -107,6 +109,7 @@ pub fn run() {
             commands::show_panel,
             commands::quit_app,
             commands::test_notification,
+            stats::get_stats,
             telemetry::get_telemetry,
             telemetry::set_telemetry,
             updater::check_update,
@@ -126,6 +129,7 @@ pub fn run() {
             app.manage(telemetry::Telemetry::load(app.handle()));
             telemetry::spawn(app.handle().clone());
             watcher::spawn(app.handle().clone());
+            stats::spawn_background(app.handle().clone());
             Ok(())
         })
         .on_window_event(|w, e| {

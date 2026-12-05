@@ -261,7 +261,7 @@ function backgroundMenu() {
 
 document.addEventListener("contextmenu", (e) => {
   e.preventDefault();
-  if (!$("sheet").hidden) return;
+  if (!$("sheet").hidden || !$("stats").hidden) return;
   const s = sessionAt(e.target);
   if (s) openMenu(e.clientX, e.clientY, sessionMenu(s));
   else if (!e.target.closest(".topbar") || e.target.closest(".brand")) openMenu(e.clientX, e.clientY, backgroundMenu());

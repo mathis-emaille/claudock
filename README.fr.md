@@ -54,6 +54,8 @@
 - **Widget sur la barre des tâches** : une barre fine toujours au premier plan à poser sur ta barre
   des tâches, ou une petite carte, qui se déplie au survol pour montrer le détail. Taille,
   position, couleurs et contenu sont réglables.
+- **Statistiques** : sessions, temps actif, tokens et ce que ton usage coûterait au prix de
+  l'API, par modèle et par projet, avec les heures et les jours où tu travailles le plus.
 - **Léger et privé** : quelques Mo, sans compte ni cloud. L'app lit seulement les fichiers que
   Claude Code écrit déjà sur ton disque. Elle se met à jour toute seule.
 

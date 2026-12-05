@@ -51,6 +51,8 @@
   click for more: copy the resume command, open the folder or VS Code, rename, pin, mute or hide.
 - **Taskbar widget**: a slim always-on-top bar to place over your taskbar, or a small card, that
   unfolds on hover to show the details. Size, position, colours and content are all adjustable.
+- **Usage stats**: sessions, active time, tokens and what your usage would cost at API prices,
+  per model and per project, with the hours and days you work the most.
 - **Light and private**: a few MB, no account, no cloud. It only reads the files Claude Code
   already writes on your disk. Updates itself.
 
