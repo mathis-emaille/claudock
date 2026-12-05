@@ -1,6 +1,6 @@
 [package]
 name = "claudock"
-version = "0.1.2"
+version = "0.2.0"
 description = "See every Claude Code session at a glance and get notified when one finishes or needs you"
 authors = ["Mathis Emaille"]
 license = "AGPL-3.0-only"

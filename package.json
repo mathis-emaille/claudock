@@ -1,7 +1,7 @@
 {
   "name": "claudock",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "See every Claude Code session at a glance and get notified when one finishes or needs you",
   "license": "AGPL-3.0-only",
   "scripts": {
